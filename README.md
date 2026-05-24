@@ -2,6 +2,8 @@
 
 Stanley Terminal is a web-based market interface with a minimal 3D globe, live market quotes, chart horizons, a scrolling ticker, and OpenAI Realtime voice controls.
 
+![Stanley Terminal interface](docs/stanley-terminal-ui.jpg)
+
 The app is intentionally small:
 
 - `server.js` serves the web app, market data endpoints, and the OpenAI Realtime session endpoint.
