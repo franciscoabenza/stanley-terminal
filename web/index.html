@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stanley Terminal Web Concept</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      window.__stanleyErrors = [];
+      window.addEventListener("error", (event) => {
+        window.__stanleyErrors.push(event.message);
+      });
+      window.addEventListener("unhandledrejection", (event) => {
+        window.__stanleyErrors.push(event.reason?.message || String(event.reason));
+      });
+    </script>
+  </head>
+  <body>
+    <main class="terminal-shell is-loading is-intro" data-orb-size="compact" aria-label="Stanley Terminal market interface">
+      <canvas id="orb-canvas" aria-hidden="true"></canvas>
+
+      <nav class="top-nav" aria-label="Primary">
+        <strong>Stanley Terminal</strong>
+        <div class="voice-controls">
+          <button class="voice-main" id="voice-button" aria-label="Start voice chat" type="button">
+            <span id="voice-label">Voice</span>
+          </button>
+          <button class="mic-toggle" id="mic-toggle" aria-label="Mute microphone" aria-pressed="false" type="button" hidden>
+            <span>Mic</span>
+          </button>
+        </div>
+      </nav>
+
+      <section class="orb-stage" aria-live="polite">
+        <div class="signal-copy">
+          <span id="thinking-label">Welcome to Stanley Terminal</span>
+        </div>
+
+        <div class="market-core" id="market-core">
+          <div class="stock-view" id="stock-view">
+            <div class="ticker-row">
+              <div>
+                <p id="company">Apple Inc.</p>
+                <h1 id="symbol">AAPL</h1>
+              </div>
+              <span id="trend">+1.32%</span>
+            </div>
+
+            <div class="price-row">
+              <strong id="price">193.42</strong>
+              <span>USD</span>
+            </div>
+
+            <svg class="chart" viewBox="0 0 420 178" role="img" aria-label="Price chart">
+              <defs>
+                <linearGradient id="chartStroke" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0%" stop-color="#f8fbff" stop-opacity=".35" />
+                  <stop offset="52%" stop-color="#ffffff" />
+                  <stop offset="100%" stop-color="#76f2ff" />
+                </linearGradient>
+              </defs>
+              <path class="chart-grid" d="M2 136H360 M2 88H360 M2 40H360" />
+              <path id="chart-path" class="chart-path" d="" />
+              <g class="chart-price-labels" id="chart-price-labels" aria-hidden="true"></g>
+              <g class="chart-time-labels" id="chart-time-labels" aria-hidden="true"></g>
+            </svg>
+
+            <div class="metric-row">
+              <span><small>Open</small><b id="open">191.07</b></span>
+              <span><small>Range</small><b id="range">190.15 - 194.27</b></span>
+              <span><small>Volume</small><b id="volume">42.5M</b></span>
+            </div>
+          </div>
+
+          <div class="context-view" id="context-view" hidden>
+            <div class="context-header">
+              <span id="context-kicker">Market context</span>
+              <h2 id="context-title">Market movers</h2>
+              <p id="context-summary"></p>
+            </div>
+            <div class="context-list" id="context-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="range-rail" aria-label="Chart range">
+        <button class="active">1D</button>
+        <button>5D</button>
+        <button>1M</button>
+        <button>YTD</button>
+        <button>1Y</button>
+      </aside>
+
+      <footer class="market-strip" aria-label="Market ticker">
+        <div class="ticker-status" id="ticker-status"><i></i><span>Checking market</span></div>
+        <div class="ticker-window" aria-live="polite">
+          <div class="ticker-track" id="ticker-track">
+            <span>S&P 500 <strong>5,304.72</strong> <em>+0.62%</em></span>
+            <span>NASDAQ <strong>16,745.30</strong> <em>+0.95%</em></span>
+            <span>DOW <strong>38,679.36</strong> <em>+0.35%</em></span>
+          </div>
+        </div>
+      </footer>
+
+      <audio id="remote-audio" autoplay></audio>
+    </main>
+
+    <script type="module" src="./app.js?v=intro-chrome-slow-1"></script>
+  </body>
+</html>
