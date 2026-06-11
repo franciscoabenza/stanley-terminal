@@ -49,6 +49,48 @@ const supportedPeriods = new Map([
   ["1Y", "1y"],
 ]);
 
+const periodAliases = new Map([
+  ["1", "1d"],
+  ["d", "1d"],
+  ["day", "1d"],
+  ["daily", "1d"],
+  ["today", "1d"],
+  ["1 day", "1d"],
+  ["1d", "1d"],
+  ["5", "5d"],
+  ["5 day", "5d"],
+  ["5 days", "5d"],
+  ["five day", "5d"],
+  ["five days", "5d"],
+  ["5d", "5d"],
+  ["month", "1m"],
+  ["monthly", "1m"],
+  ["1 month", "1m"],
+  ["one month", "1m"],
+  ["1m", "1m"],
+  ["ytd", "ytd"],
+  ["year to date", "ytd"],
+  ["year-to-date", "ytd"],
+  ["year", "1y"],
+  ["yearly", "1y"],
+  ["1 year", "1y"],
+  ["one year", "1y"],
+  ["1y", "1y"],
+]);
+
+function normalizePeriod(period = currentPeriod) {
+  const compact = String(period || currentPeriod)
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+  return periodAliases.get(compact) || supportedPeriods.get(compact.toUpperCase()) || "1d";
+}
+
+function periodDisplayLabel(period = currentPeriod) {
+  const normalized = normalizePeriod(period);
+  return [...supportedPeriods.entries()].find(([, value]) => value === normalized)?.[0] || "1D";
+}
+
 const chartBounds = {
   left: 2,
   width: 358,
@@ -470,7 +512,7 @@ function chartPriceScale(points, fallback) {
 }
 
 function chartTimeLabels(period = currentPeriod) {
-  const normalized = String(period || currentPeriod).toLowerCase();
+  const normalized = normalizePeriod(period);
   const labels =
     normalized === "1y"
       ? ["1Y AGO", "6M", "NOW"]
@@ -489,7 +531,7 @@ function chartTimeLabels(period = currentPeriod) {
 }
 
 function toUiQuote(raw, fallback = quotes[0]) {
-  const periodLabel = raw.period || currentPeriod.toUpperCase();
+  const periodLabel = periodDisplayLabel(raw.period || currentPeriod);
   return {
     symbol: raw.symbol,
     displaySymbol: marketLabel(raw.symbol),
@@ -745,6 +787,16 @@ function renderMarketStatus(status = fallbackMarketStatus()) {
   statusElement.classList.toggle("is-extended", ["PRE", "PREPRE", "POST", "POSTPOST"].includes(state));
 }
 
+function renderRangeRail(period = currentPeriod) {
+  const activePeriod = normalizePeriod(period);
+  document.querySelectorAll(".range-rail button").forEach((button) => {
+    const buttonPeriod = supportedPeriods.get(button.textContent.trim()) || "1d";
+    const isActive = buttonPeriod === activePeriod;
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
 async function updateTickerTape() {
   try {
     const response = await fetch("/api/ticker");
@@ -795,10 +847,11 @@ async function loadMarketData() {
 }
 
 async function updateVisibleHistory(period = currentPeriod, symbol = quotes[activeQuote]?.symbol) {
-  currentPeriod = period;
+  currentPeriod = normalizePeriod(period);
+  renderRangeRail(currentPeriod);
   const loadingTimer = window.setTimeout(() => setLoadingMode(true, "Getting chart"), 420);
   try {
-    const response = await fetch(`/api/history?symbol=${encodeURIComponent(symbol)}&period=${encodeURIComponent(period)}`);
+    const response = await fetch(`/api/history?symbol=${encodeURIComponent(symbol)}&period=${encodeURIComponent(currentPeriod)}`);
     const raw = await response.json();
     window.clearTimeout(loadingTimer);
     setLoadingMode(false, raw.period ? `${raw.period} live signal` : "Chart ready");
@@ -1399,14 +1452,14 @@ document.querySelector("#mic-toggle")?.addEventListener("click", () => {
 });
 
 document.querySelectorAll(".range-rail button").forEach((button) => {
+  button.setAttribute("type", "button");
   button.addEventListener("click", () => {
     holdAmbientRotation();
-    document.querySelectorAll(".range-rail button").forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
     updateVisibleHistory(supportedPeriods.get(button.textContent.trim()) || "1d");
   });
 });
 
+renderRangeRail(currentPeriod);
 loadMarketData();
 
 window.stanleyDebug = {
@@ -1414,6 +1467,7 @@ window.stanleyDebug = {
   computeStockMovers: (symbols, period) => computeStockMovers({ symbols, period }),
   renderNewsContext: async (query = quotes[activeQuote]?.symbol) => renderNewsContext(await getLatestStockContext(query)),
   showStock: (query) => showStock(query),
+  updateTimeHorizon: (period) => updateCurrentVisualHistory(period),
   voiceLog: () => voiceLogEntries,
   showStockView,
 };
